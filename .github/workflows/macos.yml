@@ -64,14 +64,14 @@ jobs:
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
           codesign --force --deep --sign - "$bundle"
           codesign --verify --deep --strict "$bundle"
-          lipo -verify_arch arm64 "$bundle/Contents/MacOS/$executable"
+          lipo "$bundle/Contents/MacOS/$executable" -verify_arch arm64
           pkg="$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg"
           productbuild --component "$bundle" /Applications "$pkg"
           pkgutil --payload-files "$pkg" | grep -F 'Applications/klaro.app/Contents/MacOS/klaro'
           sudo installer -pkg "$pkg" -target /
           installed_bundle=/Applications/klaro.app
           codesign --verify --deep --strict "$installed_bundle"
-          lipo -verify_arch arm64 "$installed_bundle/Contents/MacOS/$executable"
+          lipo "$installed_bundle/Contents/MacOS/$executable" -verify_arch arm64
           test -d "$installed_bundle/Contents/Frameworks/App.framework"
           test -d "$installed_bundle/Contents/Frameworks/FlutterMacOS.framework"
           test -f "$installed_bundle/Contents/Info.plist"
