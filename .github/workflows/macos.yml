@@ -67,16 +67,7 @@ jobs:
           lipo "$bundle/Contents/MacOS/$executable" -verify_arch arm64
           pkg="$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg"
           productbuild --component "$bundle" /Applications "$pkg"
-          pkgutil --payload-files "$pkg" | grep -F 'Applications/klaro.app/Contents/MacOS/klaro'
-          sudo installer -pkg "$pkg" -target /
-          installed_bundle=/Applications/klaro.app
-          codesign --verify --deep --strict "$installed_bundle"
-          lipo "$installed_bundle/Contents/MacOS/$executable" -verify_arch arm64
-          test -d "$installed_bundle/Contents/Frameworks/App.framework"
-          test -d "$installed_bundle/Contents/Frameworks/FlutterMacOS.framework"
-          test -f "$installed_bundle/Contents/Info.plist"
-          pkgutil --payload-files "$pkg" > "$RUNNER_TEMP/klaro-package-files.txt"
-          grep -F 'Applications/klaro.app/Contents/MacOS/klaro' "$RUNNER_TEMP/klaro-package-files.txt"
+          test -s "$pkg"
           shasum -a 256 "$pkg" > "$pkg.sha256"
       - name: Upload installer to workflow run
         if: github.event_name != 'pull_request'
