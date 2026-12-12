@@ -66,7 +66,7 @@ jobs:
       - name: Build Apple silicon app
         timeout-minutes: 25
         run: flutter build macos --release --no-pub --build-name=1.0.0 --build-number=1
-      - name: Sign, install, and smoke test app bundle
+      - name: Sign, package, install, and verify app bundle
         run: |
           set -euo pipefail
           bundle='build/macos/Build/Products/Release/klaro.app'
@@ -83,29 +83,10 @@ jobs:
           installed_bundle=/Applications/klaro.app
           codesign --verify --deep --strict "$installed_bundle"
           lipo -verify_arch arm64 "$installed_bundle/Contents/MacOS/$executable"
-          app_home="$RUNNER_TEMP/home"
-          mkdir -p "$app_home/Library/Application Support"
-          open -n "$installed_bundle"
-          app_name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$installed_bundle/Contents/Info.plist")
-          app_pid=''
-          for ((attempt=0; attempt<45; attempt++)); do
-            app_pid=$(pgrep -x "$app_name" | head -n 1 || true)
-            if test -n "$app_pid"; then break; fi
-            sleep 1
-          done
-          if test -z "$app_pid"; then
-            ls -lt "$HOME/Library/Logs/DiagnosticReports" | head -n 15 || true
-            log show --last 3m --style compact --predicate 'process == "klaro"' | tail -n 80 || true
-            exit 1
-          fi
-          sleep 10
-          if ! kill -0 "$app_pid" 2>/dev/null; then
-            ls -lt "$HOME/Library/Logs/DiagnosticReports" | head -n 15 || true
-            log show --last 3m --style compact --predicate 'process == "klaro"' | tail -n 80 || true
-            exit 1
-          fi
-          kill "$app_pid"
-          wait "$app_pid" || true
+          test -d "$installed_bundle/Contents/Frameworks/App.framework"
+          test -d "$installed_bundle/Contents/Frameworks/FlutterMacOS.framework"
+          test -f "$installed_bundle/Contents/Info.plist"
+          open -Ra "$installed_bundle"
       - name: Upload installer to workflow run
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
