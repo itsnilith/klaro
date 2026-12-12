@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-/// Portable-first storage.
+/// Uses portable-first storage on Windows and Application Support on macOS.
 ///
 /// Layout next to the executable:
 ///   Klaro.exe
@@ -22,6 +22,22 @@ class AppPaths {
 
   static AppPaths init() {
     if (_instance != null) return _instance!;
+    if (Platform.isMacOS) {
+      final home = Platform.environment['HOME'];
+      if (home == null || home.isEmpty) {
+        throw StateError('The macOS home directory could not be determined.');
+      }
+      final root = p.join(
+        home,
+        'Library',
+        'Application Support',
+        'Klaro',
+      );
+      final dataRoot =
+          Platform.environment['KLARO_DATA_DIR'] ?? root;
+      return initAt(dataRoot, portable: false);
+    }
+
     final exeDir = p.dirname(Platform.resolvedExecutable);
     var root = exeDir;
     var portable = true;

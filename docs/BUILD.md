@@ -18,6 +18,32 @@ flutter build windows --release
 
 The executable is written to `build\windows\x64\runner\Release\klaro.exe`.
 
+## macOS Apple silicon preview
+
+The macOS desktop target supports Apple silicon Macs running macOS 12 or newer.
+Install Flutter 3.47.6 (stable), Xcode 26 command-line tools and CocoaPods, then run:
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter build macos --release
+```
+
+The app bundle is `build/macos/Build/Products/Release/klaro.app`. The macOS GitHub
+Actions workflow builds and smoke-tests the Apple silicon app bundle, then attaches
+`Klaro-macOS-Apple-Silicon-1.0.0.pkg` to each published GitHub Release.
+
+The package is locally signed, not Apple-notarized. For persistent or ad-hoc builds,
+sign with a Developer ID and notarize for distribution outside your own Mac. macOS
+stores user data under `~/Library/Application Support/Klaro`; it is kept separate from
+the app in `/Applications`.
+
+Course folders and files are selected with macOS file pickers, so the sandbox grants
+access only to the items the user selects. Local-network pairing/sync needs inbound and
+outbound network entitlements. Native Rust acceleration and whisper.cpp execution remain
+Windows-only in this preview; Klaro uses its Dart fallback for the native engine.
+
 ## Package the portable folder
 
 ```powershell

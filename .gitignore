@@ -56,3 +56,4 @@ app.*.map.json
 /Klaro-Windows-Setup.exe
 /Start-Klaro.bat
 /native/klaro_engine/target/
+/macos/Flutter/ephemeral/

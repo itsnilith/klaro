@@ -141,7 +141,12 @@ class SyncHost {
     final server = await HttpServer.bind(InternetAddress.anyIPv4, port, shared: true);
     RawDatagramSocket? udp;
     try {
-      udp = await RawDatagramSocket.bind(InternetAddress.anyIPv4, kDiscoveryPort, reuseAddress: true);
+      udp = await RawDatagramSocket.bind(
+        InternetAddress.anyIPv4,
+        kDiscoveryPort,
+        reuseAddress: true,
+        reusePort: Platform.isMacOS,
+      );
       udp.broadcastEnabled = true;
     } catch (_) {}
 

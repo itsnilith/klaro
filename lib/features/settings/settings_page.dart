@@ -1315,7 +1315,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 _Field(
                   label: 'whisper.cpp executable',
                   controller: _whisperPathCtrl,
-                  hint: r'C:\tools\whisper\whisper-cli.exe',
+                  hint: Platform.isMacOS
+                      ? '/opt/homebrew/bin/whisper-cli'
+                      : r'C:\tools\whisper\whisper-cli.exe',
                   onChanged: (v) => s.setString('whisper_path', v),
                 ),
                 Row(
@@ -1653,7 +1655,12 @@ class _SettingsPageState extends State<SettingsPage> {
               _kv('License', 'GNU AGPL-3.0'),
               _kv('Built with', 'Flutter · Dart · Rust (FFI) · SQLite'),
               _kv('Native engine', NativeEngine.i.version),
-              _kv('Platform', 'Windows desktop, portable'),
+              _kv(
+                'Platform',
+                Platform.isMacOS
+                    ? 'macOS desktop, local-first'
+                    : 'Windows desktop, portable',
+              ),
               _kv('Version', '1.0.0'),
               const SizedBox(height: 12),
               Text(

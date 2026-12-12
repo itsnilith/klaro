@@ -152,7 +152,10 @@ class _HomePageState extends State<HomePage> {
 
     final totalStudySources = coursesCount + resourcesCount;
     final totalKnowledgeItems = notesCount + extractsCount + mapsCount;
-    final userName = Platform.environment['USERNAME'] ?? 'Learner';
+    final userName =
+        Platform.environment['USERNAME'] ??
+        Platform.environment['USER'] ??
+        'Learner';
 
     return MSmoothScrollView(
       padding: const EdgeInsets.fromLTRB(22, 10, 36, 36),

@@ -2011,7 +2011,7 @@ class BlockEditorState extends State<BlockEditor> {
               },
               icon: const Icon(Icons.close_rounded),
             ),
-            onTap: exists ? () => Process.run('explorer.exe', [path]) : null,
+            onTap: exists ? () => _openFileLocation(path) : null,
           ),
         );
       case BType.bookmark:
@@ -2173,6 +2173,17 @@ class BlockEditorState extends State<BlockEditor> {
               : null,
         );
     }
+  }
+
+  Future<void> _openFileLocation(String path) async {
+    if (Platform.isWindows) {
+      await Process.run('explorer.exe', [path]);
+      return;
+    }
+    await launchUrl(
+      Uri.file(p.dirname(path)),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   // ------------------------------------------------------------------ block menu

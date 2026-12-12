@@ -13,39 +13,41 @@ import 'package:klaro/services/transcription.dart';
 import 'test_paths.dart';
 
 void main() {
-  group('Rust FFI native engine', () {
-    test('loads native Rust DLL and reports version', () {
-      expect(NativeEngine.i.isNativeLoaded, isTrue);
-      expect(NativeEngine.i.version, '1.0.0-rust');
-    });
+  if (Platform.isWindows) {
+    group('Rust FFI native engine', () {
+      test('loads native Rust DLL and reports version', () {
+        expect(NativeEngine.i.isNativeLoaded, isTrue);
+        expect(NativeEngine.i.version, '1.0.0-rust');
+      });
 
-    test('computes FIPS 180-4 SHA-256 and FNV-1a hashes', () {
-      final bytes = Uint8List.fromList(utf8.encode('abc'));
-      expect(
-        NativeEngine.i.sha256Hex(bytes),
-        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-      );
-      expect(NativeEngine.i.fnv1a64(bytes), isNonZero);
-    });
+      test('computes FIPS 180-4 SHA-256 and FNV-1a hashes', () {
+        final bytes = Uint8List.fromList(utf8.encode('abc'));
+        expect(
+          NativeEngine.i.sha256Hex(bytes),
+          'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+        );
+        expect(NativeEngine.i.fnv1a64(bytes), isNonZero);
+      });
 
-    test('computes cosine similarity and BM25 lexical score', () {
-      final sim = NativeEngine.i.cosineSimilarity(
-        [1.0, 0.0, 1.0],
-        Float32List.fromList([1.0, 0.0, 1.0]),
-      );
-      expect(sim, closeTo(1.0, 1e-6));
+      test('computes cosine similarity and BM25 lexical score', () {
+        final sim = NativeEngine.i.cosineSimilarity(
+          [1.0, 0.0, 1.0],
+          Float32List.fromList([1.0, 0.0, 1.0]),
+        );
+        expect(sim, closeTo(1.0, 1e-6));
 
-      final high = NativeEngine.i.bm25Score(
-        'active recall spaced repetition',
-        'Active recall and spaced repetition strengthen long-term memory traces.',
-      );
-      final low = NativeEngine.i.bm25Score(
-        'active recall spaced repetition',
-        'Matrix multiplication over complex eigenvalues.',
-      );
-      expect(high, greaterThan(low));
+        final high = NativeEngine.i.bm25Score(
+          'active recall spaced repetition',
+          'Active recall and spaced repetition strengthen long-term memory traces.',
+        );
+        final low = NativeEngine.i.bm25Score(
+          'active recall spaced repetition',
+          'Matrix multiplication over complex eigenvalues.',
+        );
+        expect(high, greaterThan(low));
+      });
     });
-  });
+  }
 
   group('chunking', () {
     test('keeps short text intact', () {

@@ -1,0 +1,101 @@
+name: macOS Apple silicon package
+
+on:
+  push:
+    branches: [main, macos]
+    paths:
+      - '.github/workflows/macos.yml'
+      - 'lib/**'
+      - 'macos/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'test/**'
+  pull_request:
+    paths:
+      - '.github/workflows/macos.yml'
+      - 'lib/**'
+      - 'macos/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'test/**'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: klaro-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    if: github.event_name != 'release' || github.event.release.draft == false
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.6'
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: dart pub get
+      - name: Analyze and test
+        if: github.event_name != 'release'
+        run: |
+          dart analyze --fatal-infos
+          flutter test --no-pub test/core_test.dart --plain-name 'chunking'
+          flutter test --no-pub test/core_test.dart --plain-name 'transcript parsing'
+          flutter test --no-pub test/core_test.dart --plain-name 'sync envelope'
+          flutter test --no-pub test/core_test.dart --plain-name 'portable paths'
+          flutter test --no-pub test/block_model_test.dart
+          flutter test --no-pub test/bookmarks_test.dart
+          flutter test --no-pub test/course_import_test.dart
+      - name: Build Apple silicon app
+        run: flutter build macos --release --no-pub --build-name=1.0.0 --build-number=1 --dart-define=KLARO_SMOKE_TEST=1
+      - name: Sign, install, and smoke test app bundle
+        run: |
+          set -euo pipefail
+          bundle='build/macos/Build/Products/Release/klaro.app'
+          test -d "$bundle"
+          plutil -lint "$bundle/Contents/Info.plist"
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
+          codesign --force --deep --sign - "$bundle"
+          codesign --verify --deep --strict "$bundle"
+          lipo -verify_arch arm64 "$bundle/Contents/MacOS/$executable"
+          pkg="$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg"
+          productbuild --component "$bundle" /Applications "$pkg"
+          pkgutil --payload-files "$pkg" | grep -F 'Applications/klaro.app/Contents/MacOS/klaro'
+          sudo installer -pkg "$pkg" -target /
+          installed_bundle=/Applications/klaro.app
+          codesign --verify --deep --strict "$installed_bundle"
+          lipo -verify_arch arm64 "$installed_bundle/Contents/MacOS/$executable"
+          app_home="$RUNNER_TEMP/home"
+          mkdir -p "$app_home/Library/Application Support"
+          KLARO_DATA_DIR="$app_home/Library/Application Support/Klaro" "$installed_bundle/Contents/MacOS/$executable" > "$RUNNER_TEMP/klaro-smoke.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/klaro-smoke.log"' EXIT
+          for ((attempt=0; attempt<45; attempt++)); do
+            if test -f "$app_home/Library/Application Support/Klaro/logs/startup-smoke-ok"; then exit 0; fi
+            kill -0 "$app_pid" 2>/dev/null || break
+            sleep 1
+          done
+          exit 1
+      - name: Upload installer to workflow run
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Klaro-macOS-Apple-Silicon
+          path: ${{ runner.temp }}/Klaro-macOS-Apple-Silicon-1.0.0.pkg
+          if-no-files-found: error
+          retention-days: 14
+      - name: Attach installer to the published release
+        if: github.event_name == 'release' && github.event.release.draft == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg" --repo "$GITHUB_REPOSITORY" --clobber

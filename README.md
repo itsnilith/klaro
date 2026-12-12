@@ -4,7 +4,7 @@
 
 **Learning, remembered.**
 
-klaro. is a local-first desktop learning workspace for Windows. It brings your video
+klaro. is a local-first desktop learning workspace for Windows and Apple silicon Macs. It brings your video
 courses, documents, notes, spaced repetition and an AI tutor into one place, and keeps
 everything on your own computer unless you explicitly connect something else.
 
@@ -38,8 +38,8 @@ Created by **itsnilith**. Licensed under **GNU AGPL-3.0**.
   subtitles and retrieval sources.
 - **Device sync** — direct LAN pairing with a six-digit code, X25519 key agreement and
   AES-256-GCM payloads. No account and no relay.
-- **Portable or installed** — run from a self-contained portable folder, or use the
-  per-user Windows installer.
+- **Portable or installed** — run from a self-contained portable folder, use the
+  per-user Windows installer, or install the Apple-silicon macOS package.
 
 ## What it deliberately does not do
 
@@ -50,7 +50,7 @@ Created by **itsnilith**. Licensed under **GNU AGPL-3.0**.
 
 ## Requirements
 
-- Windows 10/11, 64-bit.
+- Windows 10/11, 64-bit, or macOS 12+ on Apple silicon (M1 or newer).
 - No administrator rights to run.
 - For the tutor: [Ollama](https://ollama.com) (recommended) or an OpenAI-compatible API.
 - For local transcription: a whisper.cpp build, or any local server exposing an
@@ -64,6 +64,27 @@ See [docs/BUILD.md](docs/BUILD.md). In short:
 flutter pub get
 flutter build windows --release
 ```
+
+On an Apple silicon Mac, install Flutter 3.47.6 and Xcode 26 command-line tools, then build:
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter build macos --release
+```
+
+The `.app` is written to `build/macos/Build/Products/Release/klaro.app`. CI packages
+and verifies the installed app on an Apple-silicon runner. On a published release,
+the `Klaro-macOS-Apple-Silicon-1.0.0.pkg` installer is uploaded to that release. Builds
+are locally signed and not Apple-notarized, so Gatekeeper
+may require approval in **System Settings → Privacy & Security**. Klaro stores its data
+in `~/Library/Application Support/Klaro` on macOS.
+
+The macOS target provides courses, media playback, documents, notes, reviews, maps,
+the tutor, and local device pairing/sync. whisper.cpp configuration, Windows-native
+window styling, and the Rust native acceleration DLL are Windows-only; native engine
+operations use the existing Dart fallbacks on macOS.
 
 The portable layout is produced by `tool/package.ps1`.
 

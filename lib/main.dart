@@ -26,8 +26,8 @@ Future<void> main() async {
   // Fit the window to the work area instead of assuming a large monitor.
   final display = await screenRetriever.getPrimaryDisplay();
   final visible = display.visibleSize ?? display.size;
-  final width = (visible.width * 0.94).clamp(880.0, 1680.0);
-  final height = (visible.height * 0.92).clamp(560.0, 1040.0);
+  final width = (visible.width * 0.94).clamp(560.0, 1680.0);
+  final height = (visible.height * 0.92).clamp(480.0, 1040.0);
   final options = WindowOptions(
     size: Size(width, height),
     minimumSize: const Size(560, 480),
@@ -42,4 +42,13 @@ Future<void> main() async {
     WindowStyle.applyRoundedCorners();
   });
   runApp(const KlaroApp());
+  if (const String.fromEnvironment('KLARO_SMOKE_TEST') == '1') {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final marker = File(
+        '${AppPaths.i.logsDir}${Platform.pathSeparator}startup-smoke-ok',
+      );
+      await marker.writeAsString('ok');
+      await windowManager.close();
+    });
+  }
 }
