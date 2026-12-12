@@ -44,7 +44,9 @@ jobs:
           channel: stable
           cache: true
       - name: Resolve dependencies
-        run: dart pub get
+        run: |
+          flutter config --no-enable-swift-package-manager
+          flutter pub get
       - name: Install CocoaPods
         run: sudo gem install cocoapods
       - name: Install macOS plugin pods
