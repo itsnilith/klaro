@@ -45,6 +45,11 @@ jobs:
           cache: true
       - name: Resolve dependencies
         run: dart pub get
+      - name: Install CocoaPods
+        run: sudo gem install cocoapods
+      - name: Install macOS plugin pods
+        working-directory: macos
+        run: pod install
       - name: Analyze and test
         if: github.event_name != 'release'
         run: |
