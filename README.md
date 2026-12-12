@@ -75,9 +75,9 @@ flutter build macos --release
 ```
 
 The `.app` is written to `build/macos/Build/Products/Release/klaro.app`. CI packages
-and verifies the installed app on an Apple-silicon runner. On a published release,
-the `Klaro-macOS-Apple-Silicon-1.0.0.pkg` installer is uploaded to that release. Builds
-are locally signed and not Apple-notarized, so Gatekeeper
+and verifies its installation on an Apple-silicon runner. The
+`Klaro-macOS-Apple-Silicon-1.0.0.pkg` installer will be attached to the Klaro release
+after CI succeeds. Builds are ad-hoc signed and not Apple-notarized, so Gatekeeper
 may require approval in **System Settings → Privacy & Security**. Klaro stores its data
 in `~/Library/Application Support/Klaro` on macOS.
 

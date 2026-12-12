@@ -28,7 +28,5 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>Klaro uses your local network only when you enable device sync and pair another Klaro device.</string>
 </dict>
 </plist>

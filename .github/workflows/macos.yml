@@ -75,17 +75,21 @@ jobs:
           test -d "$installed_bundle/Contents/Frameworks/App.framework"
           test -d "$installed_bundle/Contents/Frameworks/FlutterMacOS.framework"
           test -f "$installed_bundle/Contents/Info.plist"
-          open -Ra "$installed_bundle"
+          pkgutil --payload-files "$pkg" > "$RUNNER_TEMP/klaro-package-files.txt"
+          grep -F 'Applications/klaro.app/Contents/MacOS/klaro' "$RUNNER_TEMP/klaro-package-files.txt"
+          shasum -a 256 "$pkg" > "$pkg.sha256"
       - name: Upload installer to workflow run
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: Klaro-macOS-Apple-Silicon
-          path: ${{ runner.temp }}/Klaro-macOS-Apple-Silicon-1.0.0.pkg
+          path: |
+            ${{ runner.temp }}/Klaro-macOS-Apple-Silicon-1.0.0.pkg
+            ${{ runner.temp }}/Klaro-macOS-Apple-Silicon-1.0.0.pkg.sha256
           if-no-files-found: error
           retention-days: 14
       - name: Attach installer to the published release
         if: github.event_name == 'release' && github.event.release.draft == false
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg" --repo "$GITHUB_REPOSITORY" --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" "$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg" "$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg.sha256" --repo "$GITHUB_REPOSITORY" --clobber

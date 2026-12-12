@@ -31,8 +31,8 @@ flutter build macos --release
 ```
 
 The app bundle is `build/macos/Build/Products/Release/klaro.app`. The macOS GitHub
-Actions workflow builds and smoke-tests the Apple silicon app bundle, then attaches
-`Klaro-macOS-Apple-Silicon-1.0.0.pkg` to each published GitHub Release.
+Actions workflow builds and verifies installation of the Apple silicon app, then
+attaches `Klaro-macOS-Apple-Silicon-1.0.0.pkg` to each published GitHub Release.
 
 The package is locally signed, not Apple-notarized. For persistent or ad-hoc builds,
 sign with a Developer ID and notarize for distribution outside your own Mac. macOS
