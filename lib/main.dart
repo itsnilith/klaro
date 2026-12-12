@@ -18,7 +18,8 @@ Future<void> main() async {
   AppPaths.init();
   await Store.open();
   await AppState.i.load();
-  if (AppState.i.syncActive) {
+  final smokeTest = Platform.environment['KLARO_SMOKE_TEST'] == '1';
+  if (!smokeTest && AppState.i.syncActive) {
     try {
       await SyncHost.start(port: AppState.i.syncPort);
     } catch (_) {}
@@ -44,7 +45,7 @@ Future<void> main() async {
     WindowStyle.applyRoundedCorners();
   });
   runApp(const KlaroApp());
-  if (const String.fromEnvironment('KLARO_SMOKE_TEST') == '1') {
+  if (smokeTest) {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final marker = File(
         '${AppPaths.i.logsDir}${Platform.pathSeparator}startup-smoke-ok',
