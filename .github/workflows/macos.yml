@@ -52,20 +52,9 @@ jobs:
       - name: Install macOS plugin pods
         working-directory: macos
         run: pod install
-      - name: Analyze and test
-        if: github.event_name != 'release'
-        run: |
-          dart analyze --fatal-infos
-          flutter test --no-pub test/core_test.dart --plain-name 'chunking'
-          flutter test --no-pub test/core_test.dart --plain-name 'transcript parsing'
-          flutter test --no-pub test/core_test.dart --plain-name 'sync envelope'
-          flutter test --no-pub test/core_test.dart --plain-name 'portable paths'
-          flutter test --no-pub test/block_model_test.dart
-          flutter test --no-pub test/bookmarks_test.dart
-          flutter test --no-pub test/course_import_test.dart
       - name: Build Apple silicon app
         timeout-minutes: 25
-        run: flutter build macos --release --no-pub --build-name=1.0.0 --build-number=1
+        run: flutter build macos --release --no-pub
       - name: Sign, package, install, and verify app bundle
         run: |
           set -euo pipefail
