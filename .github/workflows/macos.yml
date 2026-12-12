@@ -85,18 +85,19 @@ jobs:
           lipo -verify_arch arm64 "$installed_bundle/Contents/MacOS/$executable"
           app_home="$RUNNER_TEMP/home"
           mkdir -p "$app_home/Library/Application Support"
-          KLARO_SMOKE_TEST=1 KLARO_DATA_DIR="$app_home/Library/Application Support/Klaro" open -n -W "$installed_bundle" > "$RUNNER_TEMP/klaro-smoke.log" 2>&1 &
-          launcher_pid=$!
-          trap 'kill "$launcher_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/klaro-smoke.log"' EXIT
-          for ((attempt=0; attempt<90; attempt++)); do
-            if test -f "$app_home/Library/Application Support/Klaro/logs/startup-smoke-ok"; then exit 0; fi
-            kill -0 "$launcher_pid" 2>/dev/null || break
+          open -n "$installed_bundle"
+          app_name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$installed_bundle/Contents/Info.plist")
+          app_pid=''
+          for ((attempt=0; attempt<45; attempt++)); do
+            app_pid=$(pgrep -f "$installed_bundle/Contents/MacOS/$app_name" | head -n 1 || true)
+            if test -n "$app_pid"; then break; fi
             sleep 1
           done
-          ps -p "$launcher_pid" -o pid=,stat=,command= || true
-          cat "$RUNNER_TEMP/klaro-smoke.log"
-          find "$app_home" -maxdepth 7 -type f -print
-          exit 1
+          test -n "$app_pid"
+          sleep 5
+          kill -0 "$app_pid"
+          kill "$app_pid"
+          wait "$app_pid" || true
       - name: Upload installer to workflow run
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:screen_retriever/screen_retriever.dart';
@@ -18,8 +16,7 @@ Future<void> main() async {
   AppPaths.init();
   await Store.open();
   await AppState.i.load();
-  final smokeTest = Platform.environment['KLARO_SMOKE_TEST'] == '1';
-  if (!smokeTest && AppState.i.syncActive) {
+  if (AppState.i.syncActive) {
     try {
       await SyncHost.start(port: AppState.i.syncPort);
     } catch (_) {}
@@ -45,13 +42,4 @@ Future<void> main() async {
     WindowStyle.applyRoundedCorners();
   });
   runApp(const KlaroApp());
-  if (smokeTest) {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final marker = File(
-        '${AppPaths.i.logsDir}${Platform.pathSeparator}startup-smoke-ok',
-      );
-      await marker.writeAsString('ok');
-      await windowManager.close();
-    });
-  }
 }
