@@ -67,7 +67,7 @@ jobs:
           # Re-sign the outer app with its entitlements; leave embedded code signed by Xcode.
           codesign --force --sign - --entitlements macos/Runner/Release.entitlements "$bundle"
           codesign --verify --deep --strict "$bundle"
-          codesign -d --entitlements - "$bundle" > "$RUNNER_TEMP/klaro-entitlements.plist"
+          codesign -d --entitlements - --xml "$bundle" > "$RUNNER_TEMP/klaro-entitlements.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-only' "$RUNNER_TEMP/klaro-entitlements.plist")" = true
           lipo "$bundle/Contents/MacOS/$executable" -verify_arch arm64
           pkg="$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg"
