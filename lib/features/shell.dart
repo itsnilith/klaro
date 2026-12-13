@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -557,26 +558,28 @@ class _TopHeaderBar extends StatelessWidget {
                     : 'Switch to Dark mode',
                 onTap: onThemeToggle,
               ),
-              const SizedBox(width: 12),
-              _WinCtrlButton(
-                icon: Icons.remove_rounded,
-                onTap: () => windowManager.minimize(),
-              ),
-              _WinCtrlButton(
-                icon: Icons.crop_square_rounded,
-                onTap: () async {
-                  if (await windowManager.isMaximized()) {
-                    await windowManager.unmaximize();
-                  } else {
-                    await windowManager.maximize();
-                  }
-                },
-              ),
-              _WinCtrlButton(
-                icon: Icons.close_rounded,
-                danger: true,
-                onTap: () => windowManager.close(),
-              ),
+              if (!Platform.isMacOS) ...[
+                const SizedBox(width: 12),
+                _WinCtrlButton(
+                  icon: Icons.remove_rounded,
+                  onTap: () => windowManager.minimize(),
+                ),
+                _WinCtrlButton(
+                  icon: Icons.crop_square_rounded,
+                  onTap: () async {
+                    if (await windowManager.isMaximized()) {
+                      await windowManager.unmaximize();
+                    } else {
+                      await windowManager.maximize();
+                    }
+                  },
+                ),
+                _WinCtrlButton(
+                  icon: Icons.close_rounded,
+                  danger: true,
+                  onTap: () => windowManager.close(),
+                ),
+              ],
             ],
           ),
         );
