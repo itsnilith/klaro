@@ -52,23 +52,28 @@ jobs:
       - name: Install macOS plugin pods
         working-directory: macos
         run: pod install
+      - name: Test import logic
+        run: flutter test --no-pub test/course_import_test.dart test/module_content_test.dart
       - name: Build Apple silicon app
         timeout-minutes: 25
         run: flutter build macos --release --no-pub
-      - name: Sign, package, install, and verify app bundle
+      - name: Sign, verify, and package app bundle
         run: |
           set -euo pipefail
           bundle='build/macos/Build/Products/Release/klaro.app'
           test -d "$bundle"
           plutil -lint "$bundle/Contents/Info.plist"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$bundle/Contents/Info.plist")
-          codesign --force --deep --sign - "$bundle"
+          # Re-sign the outer app with its entitlements; leave embedded code signed by Xcode.
+          codesign --force --sign - --entitlements macos/Runner/Release.entitlements "$bundle"
           codesign --verify --deep --strict "$bundle"
+          codesign -d --entitlements - "$bundle" > "$RUNNER_TEMP/klaro-entitlements.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.files.user-selected.read-only' "$RUNNER_TEMP/klaro-entitlements.plist")" = true
           lipo "$bundle/Contents/MacOS/$executable" -verify_arch arm64
           pkg="$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg"
           productbuild --component "$bundle" /Applications "$pkg"
           test -s "$pkg"
-          shasum -a 256 "$pkg" > "$pkg.sha256"
+          (cd "$RUNNER_TEMP" && shasum -a 256 "${pkg##*/}") > "$pkg.sha256"
       - name: Upload installer to workflow run
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
@@ -83,4 +88,5 @@ jobs:
         if: github.event_name == 'release' && github.event.release.draft == false
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg" "$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg.sha256" --repo "$GITHUB_REPOSITORY" --clobber
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg" "$RUNNER_TEMP/Klaro-macOS-Apple-Silicon-1.0.0.pkg.sha256" --repo "$GITHUB_REPOSITORY" --clobber
