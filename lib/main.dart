@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:screen_retriever/screen_retriever.dart';
@@ -36,7 +34,8 @@ Future<void> main() async {
     center: true,
     title: 'klaro.',
     backgroundColor: Colors.transparent,
-    titleBarStyle: Platform.isMacOS ? TitleBarStyle.normal : TitleBarStyle.hidden,
+    titleBarStyle: TitleBarStyle.hidden,
+    windowButtonVisibility: true,
   );
   await windowManager.waitUntilReadyToShow(options, () async {
     await windowManager.show();

@@ -413,7 +413,13 @@ class _TopHeaderBar extends StatelessWidget {
         final tight = w < 760;
         return Container(
           height: 76,
-          padding: EdgeInsets.fromLTRB(tight ? 16 : 34, 14, tight ? 10 : 18, 8),
+          padding: EdgeInsets.fromLTRB(
+            // The native macOS buttons sit over the Flutter header.
+            Platform.isMacOS ? 84 : (tight ? 16 : 34),
+            14,
+            tight ? 10 : 18,
+            8,
+          ),
           color: c.canvas,
           child: Row(
             children: [
